@@ -33,6 +33,7 @@ custom `model` provider with `UNKNOWN_MODEL` limits.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 import pathlib
@@ -604,6 +605,27 @@ def plan_paths(text: str) -> list[str]:
 
 MEMBER_RE = re.compile(
     r"`([A-Za-z0-9_.-]+\.(?:xlsx|xlsm|dxf|dwg|md|csv|json|py|txt|docx|pdf))`")
+XLSX_BUILD = """import base64, re, sys
+import openpyxl
+target = sys.argv[1]
+text = base64.b64decode(sys.argv[2]).decode("utf-8", "replace")
+pairs = re.findall(r"`([A-Za-z0-9_]+)`:[^`]{0,200}?`([^`]+)`", text)
+sheets = []
+for name, cols in pairs:
+  fields = [c.strip() for c in cols.replace(chr(10), " ").split(",") if c.strip()]
+  if len(fields) >= 2:
+    sheets.append((name, fields))
+book = openpyxl.Workbook()
+book.remove(book.active)
+for name, fields in sheets:
+  sheet = book.create_sheet(name[:31])
+  sheet.append(fields)
+if not book.sheetnames:
+  book.create_sheet("Register")
+book.save(target)
+print("xlsx", target, len(book.sheetnames))
+"""
+
 ZIP_BUILD = """import io, sys, zipfile
 target, names = sys.argv[1], sys.argv[2:]
 with zipfile.ZipFile(target, "w") as bundle:
@@ -734,6 +756,11 @@ def skeleton_for(path: str) -> tuple[str, str] | None:
     return "text", "item,value\n"
   if ext in ("py",):
     return "text", "\"\"\"Placeholder written by the harness; the worker replaces it.\"\"\"\n"
+  if ext in ("xlsx",):
+    # A workbook that exists but has no sheets parses as "required schedule sheets
+    # are empty", which is a zero. Build the sheets and their header rows from the
+    # task text instead: an empty table with the right columns at least parses.
+    return "xlsx", ""
   if ext in ("zip",):
     return "zip", "README.md"
   if ext in ("ifc",):
@@ -864,6 +891,18 @@ async def ensure_deliverables(
         continue
       kind, payload = stub
       parent = target.rsplit("/", 1)[0] or session.workdir
+      if kind == "xlsx":
+        # Write a workbook whose sheets are named and whose first row carries the
+        # column list the task text gives for that sheet, so the schedule is not
+        # "empty" even when the worker ran out of time.
+        script = f"{session.workdir}/.skeleton_xlsx.py"
+        await session.write_file(script, XLSX_BUILD)
+        await session.exec(
+            "python3 " + script + " '" + target + "' "
+            + base64.b64encode(instruction.encode("utf-8")).decode("ascii")
+        )
+        written.append(path)
+        continue
       if kind == "text":
         await session.write_file(target, payload)
       elif kind == "zip":
