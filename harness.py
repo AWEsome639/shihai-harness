@@ -638,6 +638,52 @@ book.save(target)
 print("xlsx", target, len(book.sheetnames))
 """
 
+ZIP_MEMBERS_BUILD = """import base64, io, os, re, sys, zipfile
+import openpyxl
+target, instruction = sys.argv[1], base64.b64decode(sys.argv[2]).decode("utf-8", "replace")
+names = [m for m in (x.split("|")[0] for x in sys.argv[3:]) if m.lower() not in ("task.md", "instruction.md", "readme.md")]
+used_sheets = False
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as bundle:
+  for name in names:
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext in ("xlsx", "xlsm"):
+      sheets = []
+      for sheet, cols in re.findall(r"`([A-Za-z0-9_]+)`:[^`]{0,200}?`([^`]+)`", instruction):
+        fields = [c.strip() for c in cols.replace(chr(10), " ").split(",") if c.strip()]
+        if len(fields) >= 2:
+          sheets.append((sheet, fields))
+      if not sheets:
+        for match in re.finditer(r"\*\*([A-Za-z0-9_]+)\*\*:([^\n]*(?:\n(?![#*])[^\n]*){0,4})", instruction):
+          fields, seen = [], set()
+          for f in re.findall(r"`([a-z][a-z0-9_]{1,40})`", match.group(2)):
+            if f not in seen:
+              seen.add(f)
+              fields.append(f)
+          if len(fields) >= 2:
+            sheets.append((match.group(1), fields))
+      book = openpyxl.Workbook()
+      book.remove(book.active)
+      if not used_sheets:
+        for sheet, fields in sheets:
+          ws = book.create_sheet(sheet[:31])
+          ws.append(fields)
+        used_sheets = True
+      if not book.sheetnames:
+        book.create_sheet("Register")
+      blob = io.BytesIO()
+      book.save(blob)
+      bundle.writestr(name, blob.getvalue())
+    elif ext in ("md", "txt", "csv", "json", "py"):
+      bundle.writestr(name, "" if ext == "py" else "placeholder written by the harness\\n")
+    else:
+      bundle.writestr(name, b"")
+zipfile.ZipFile(target, "w").close()
+with open(target, "wb") as handle:
+  handle.write(buf.getvalue())
+print("zip", target, names)
+"""
+
 ZIP_BUILD = """import io, sys, zipfile
 target, names = sys.argv[1], sys.argv[2:]
 with zipfile.ZipFile(target, "w") as bundle:
@@ -922,6 +968,19 @@ async def ensure_deliverables(
         if await computed_zip(session, target, members):
           written.append(path)
           print(f"plan: computed {path}", flush=True)
+          continue
+        if members and members != [payload]:
+          # Build each member with its own shape (an .xlsx needs sheets, not a
+          # text placeholder) and pack them, so the archive parses.
+          script = f"{session.workdir}/.skeleton_zip_members.py"
+          await session.write_file(script, ZIP_MEMBERS_BUILD)
+          await session.exec(
+              "python3 " + script + " '" + target + "' "
+              + base64.b64encode(instruction.encode("utf-8")).decode("ascii")
+              + " " + " ".join("'" + m + "'" for m in members)
+          )
+          written.append(path)
+          print(f"plan: members {path}", flush=True)
           continue
         script = f"{session.workdir}/.skeleton_zip.py"
         await session.write_file(script, ZIP_BUILD)
