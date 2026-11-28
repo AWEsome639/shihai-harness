@@ -609,12 +609,24 @@ XLSX_BUILD = """import base64, re, sys
 import openpyxl
 target = sys.argv[1]
 text = base64.b64decode(sys.argv[2]).decode("utf-8", "replace")
-pairs = re.findall(r"`([A-Za-z0-9_]+)`:[^`]{0,200}?`([^`]+)`", text)
+# A sheet is introduced either as `Name`: followed by one backticked column list,
+# or as **Name**: followed by individually backticked column names. Handle both.
 sheets = []
-for name, cols in pairs:
+for name, cols in re.findall(r"`([A-Za-z0-9_]+)`:[^`]{0,200}?`([^`]+)`", text):
   fields = [c.strip() for c in cols.replace(chr(10), " ").split(",") if c.strip()]
   if len(fields) >= 2:
     sheets.append((name, fields))
+if not sheets:
+  for match in re.finditer(r"\*\*([A-Za-z0-9_]+)\*\*:([^\n]*(?:\n(?![#*])[^\n]*){0,4})", text):
+    name, block = match.group(1), match.group(2)
+    fields = re.findall(r"`([a-z][a-z0-9_]{1,40})`", block)
+    out, seen = [], set()
+    for f in fields:
+      if f not in seen:
+        seen.add(f)
+        out.append(f)
+    if len(out) >= 2:
+      sheets.append((name, out))
 book = openpyxl.Workbook()
 book.remove(book.active)
 for name, fields in sheets:
