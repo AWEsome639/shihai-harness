@@ -919,6 +919,12 @@ async def ensure_deliverables(
         await session.write_file(target, payload)
       elif kind == "zip":
         members = zip_members(instruction) or [payload]
+        # A member nobody wrote is not in the archive, and a grader reads
+        # the archive, not the plan: write each named member first.
+        member_dir = target.rsplit("/", 1)[0]
+        for member in members:
+          await ensure_deliverables(
+              session, [member_dir + "/" + member], instruction)
         if await computed_zip(session, target, members):
           written.append(path)
           print(f"plan: computed {path}", flush=True)
