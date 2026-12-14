@@ -7,6 +7,8 @@
                                               └─ MCP servers
 不画任何没实现的东西。
 """
+import os
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -117,6 +119,8 @@ ax.text(0.4, 0.06,
         ha="left", va="center", fontsize=8.2, color=GREY)
 
 plt.tight_layout()
-out = "/Users/a0000/.dsh/work/ple/fig1-architecture.png"
+out = os.environ.get(
+    "FIG1_OUT",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig1-architecture.png"))
 plt.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
 print("已写出:", out)
