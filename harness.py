@@ -617,7 +617,7 @@ for name, cols in re.findall(r"`([A-Za-z0-9_]+)`:[^`]{0,200}?`([^`]+)`", text):
   if len(fields) >= 2:
     sheets.append((name, fields))
 if not sheets:
-  for match in re.finditer(r"\*\*([A-Za-z0-9_]+)\*\*:([^\n]*(?:\n(?![#*])[^\n]*){0,4})", text):
+  for match in re.finditer(r"\\*\\*([A-Za-z0-9_]+)\\*\\*:([^\n]*(?:\n(?![#*])[^\n]*){0,4})", text):
     name, block = match.group(1), match.group(2)
     fields = re.findall(r"`([a-z][a-z0-9_]{1,40})`", block)
     out, seen = [], set()
