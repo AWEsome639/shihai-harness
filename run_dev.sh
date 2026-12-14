@@ -10,17 +10,19 @@
 # eval/run.py 自己会写出 <entry>/artifacts/，这里只负责调用与汇总。
 set -uo pipefail
 
-PLE="$HOME/.dsh/work/ple/ple"
-ENTRY="$HOME/.dsh/work/ple/my-harness"
-LOG_DIR="$HOME/.dsh/work/ple/runs"
+# Local layout defaults; override PLE_ROOT (or each path) on another machine.
+PLE_ROOT="${PLE_ROOT:-$HOME/.dsh/work/ple}"
+PLE="${PLE_REPO:-$PLE_ROOT/ple}"; export PLE_REPO="$PLE"
+ENTRY="${PLE_ENTRY:-$PLE_ROOT/my-harness}"
+LOG_DIR="${PLE_LOG_DIR:-$PLE_ROOT/runs}"
 mkdir -p "$LOG_DIR"
 
 if [ "${1:-}" = "--list" ]; then
   echo "可选的 dev 任务："
   uv run --directory "$PLE" python - <<'PY' 2>/dev/null || \
     grep -oE '^\s*- id: .*' "$PLE/eval/dev_set.yaml" 2>/dev/null | sed 's/.*id: //' | sed 's/^/  /'
-import yaml, pathlib
-p = pathlib.Path.home() / ".dsh/work/ple/ple/eval/dev_set.yaml"
+import os, yaml, pathlib
+p = pathlib.Path(os.environ["PLE_REPO"]) / "eval/dev_set.yaml"
 d = yaml.safe_load(p.read_text())
 for t in d.get("tasks", []):
     print(" ", t.get("id"))
