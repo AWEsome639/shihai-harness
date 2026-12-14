@@ -8,8 +8,8 @@ Two harness implementations live here:
   serve protocol in `taskbridge.py`; `contract.py` derives the deliverable
   contract from a task instruction, `selfcheck.py` gates the deliverables
   before submission. Node dependency is pinned in `package.json`
-  (`@earendil-works/pi-coding-agent`); Python dependency in `requirements.txt`
-  (`websockets`).
+  (`@earendil-works/pi-coding-agent`); Python dependencies in `requirements.txt`
+  (`websockets`, plus `matplotlib` for `make_fig1.py`).
 - **`my-harness/`** — OpenAI-API harness with the same contract/selfcheck
   core; see [`my-harness/README.md`](my-harness/README.md). Its
   `requirements.txt` pins `openai` and `websockets`.
