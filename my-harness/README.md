@@ -109,6 +109,15 @@ a wrong vocabulary would produce a false defect later.
 python3 test_contract.py      # 7 cases, including all 29 real instructions
 ```
 
+The stub-driven wiring checks need no model, network, or installed
+dependencies (`openai`/`websockets` are stubbed):
+
+```bash
+python3 verify_wiring.py      # 8 assertions: SELFCHECK on/off/failure wiring
+python3 verify_loop.py        # 14 assertions: bounded repair loop
+python3 verify_g0.py          # 10 assertions: G0 contract extraction wiring
+```
+
 ## Configuring the model
 
 ```yaml
