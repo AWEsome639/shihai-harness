@@ -4,7 +4,7 @@ if curl -s --noproxy '*' -m 30 -X POST http://127.0.0.1:4000/v1/chat/completions
    -d '{"model":"claude-opus-5-5","messages":[{"role":"user","content":"ok"}],"max_tokens":4}' \
    2>/dev/null | grep -q '"content"'; then exit 0; fi
 pkill -f "litellm --config" 2>/dev/null; sleep 2
-cd /Users/a0000/.dsh/work/ple || exit 1
+cd "${PLE_DIR:-$(cd "$(dirname "$0")" && pwd)}" || exit 1
 env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u no_proxy -u NO_PROXY \
     MODEL_PROXY_KEY=localdev \
     LITELLM_LOCAL_MODEL_COST_MAP=True \
