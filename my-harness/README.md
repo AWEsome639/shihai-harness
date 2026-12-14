@@ -10,6 +10,9 @@ The most complete reference harness in this repository. It talks to the model vi
 | `contract.py` | G0: derives `contract.json` from a task instruction plus its task card (deliverables, archive members, vocabularies, numeric columns, units) |
 | `test_selfcheck.py` | Unit tests for `selfcheck.py` against real task files (`python3 test_selfcheck.py`) |
 | `test_contract.py` | Unit tests for `contract.py` against the 29 real instructions (`python3 test_contract.py`) |
+| `verify_wiring.py` | Stub-driven checks of the SELFCHECK wiring in `serve.py` (`python3 verify_wiring.py`) |
+| `verify_loop.py` | Stub-driven checks of the bounded SELFCHECK feedback loop (`python3 verify_loop.py`) |
+| `verify_g0.py` | Stub-driven checks of G0 contract extraction in `serve.py` (`python3 verify_g0.py`) |
 | `requirements.txt` | Pinned `openai` and `websockets` dependencies |
 | `submission.yaml` | Model declaration, build command, and server startup command |
 
@@ -81,7 +84,7 @@ four-line adapter around `bash`). `feedback()` renders the findings in the
 model-facing shape (one fatal first, then fix, then note, at most 12 per round).
 
 ```bash
-python3 test_selfcheck.py     # 20 cases against the shipped sample task files
+python3 test_selfcheck.py     # 22 cases against the shipped sample task files
 ```
 
 ### Contract extraction (`contract.py`)
@@ -117,7 +120,7 @@ environment variables. To switch models, set `model_api` to another
 `google-cloud/<id>` model. For a local run on your own OpenAI key, set
 `model_api: openai/<model>` and put `OPENAI_API_KEY` in your environment or
 `--env-file`; such an entry is not accepted for submission
-([`docs/models.md`](../../docs/models.md#your-own-model-local-runs-only)).
+(per the upstream competition docs on local runs).
 
 Optional settings under `env:` in `submission.yaml`:
 
