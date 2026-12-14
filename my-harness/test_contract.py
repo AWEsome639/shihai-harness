@@ -44,9 +44,8 @@ assert contract.__file__.startswith(_ROOT), (
     "expected the repository-root contract.py, loaded %s" % contract.__file__)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-CARDS = os.path.join(os.path.dirname(_HERE), "task_cards.jsonl")
-if not os.path.isfile(CARDS):
-  CARDS = "/Users/a0000/.dsh/work/ple/task_cards.jsonl"
+CARDS = os.environ.get(
+    "PLE_TASK_CARDS", os.path.join(os.path.dirname(_HERE), "task_cards.jsonl"))
 
 
 def expect(condition, message):

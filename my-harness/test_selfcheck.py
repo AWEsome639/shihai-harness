@@ -43,9 +43,7 @@ if _ROOT not in sys.path:
 import selfcheck
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-PLE = os.path.dirname(_HERE)  # the competition repo clone sits beside this repo
-if not os.path.isdir(os.path.join(PLE, "data", "tasks")):
-  PLE = "/Users/a0000/.dsh/work/ple"
+PLE = os.environ.get("PLE_REPO", os.path.dirname(_HERE))
 REAL_TASK = (
     PLE
     + "/data/tasks/data-hall-mep-routing/environment/filesystem"
