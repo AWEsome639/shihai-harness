@@ -1,5 +1,9 @@
 # shihai-harness
 
+<p align="center">
+  <img src="https://aka.doubaocdn.com/s/4rO2XyjXKV" width="100%" alt="环形工具带围绕中央的发光核心旋转">
+</p>
+
 Autonomous agent harness for Google PLE (Physical-Engineering's Last Exam).
 
 Two harness implementations live here:
