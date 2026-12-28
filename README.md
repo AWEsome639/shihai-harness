@@ -4,6 +4,10 @@
   <img src="https://aka.doubaocdn.com/s/4rO2XyjXKV" width="100%" alt="环形工具带围绕中央的发光核心旋转">
 </p>
 
+<p align="center">
+  <img src="https://aka.doubaocdn.com/s/v0HWjkDTVc" width="100%" alt="一条长构件穿过校验环，环上刻度被点亮成薄荷绿">
+</p>
+
 Autonomous agent harness for Google PLE (Physical-Engineering's Last Exam).
 
 Two harness implementations live here:
