@@ -1,6 +1,12 @@
 # shihai-harness
 
 <p align="center">
+  <a href="https://awesome639.github.io/repos.html"><img src="https://img.shields.io/badge/Repo%20map-13%20public-3D6BFF?style=flat-square" alt="Repo map"></a>
+  <a href="https://awesome639.github.io/"><img src="https://img.shields.io/badge/Site-awesome639.github.io-12D6C4?style=flat-square" alt="Site"></a>
+  <a href="https://github.com/AWEsome639"><img src="https://img.shields.io/badge/Profile-AWEsome639-2C5BFF?style=flat-square" alt="Profile"></a>
+</p>
+
+<p align="center">
   <img src="https://aka.doubaocdn.com/s/4rO2XyjXKV" width="100%" alt="环形工具带围绕中央的发光核心旋转">
 </p>
 
