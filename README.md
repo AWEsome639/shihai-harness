@@ -34,6 +34,23 @@ Two harness implementations live here:
 and `task_cards.jsonl` the task cards. `submission.yaml` declares the model,
 install and serve commands for the evaluation runner.
 
+## 一次求解怎么走完
+
+1. **读任务**：`task_cards.jsonl` 里挑一条，`data/tasks/` 下取出对应指令。
+2. **推契约**：`contract.py` 从指令里读出这次要交什么——交付物、格式、目录形状。
+3. **跑求解**：`serve.py` 将 `harness.solve` 挂到 `taskbridge.py` 的 serve 协议上，模型跑完写回交付物。
+4. **卡门禁**：`selfcheck.py` 在交之前逐项核——缺文件、格式不对、数值没落地，都在这一步拦住。
+
+前三步出活，第四步决定活能不能交。两个实现（仓库根的 Pi 版、`my-harness/` 的 OpenAI 版）共用第 2、4 步，换的只是中间那一层。
+
+<p align="center">
+  <img src="https://aka.doubaocdn.com/s/HprrIWYkii" width="100%" alt="四枚极细电蓝圆环错落悬在暗场，每环右上各带一小段外引弧线，最左一枚内壁透薄荷绿">
+</p>
+
+<p align="center">
+  <i>四道环，四道门；穿过去的那一枚被点亮。外链为 30 天签票，到期需替换。</i>
+</p>
+
 The upstream benchmark itself (dataset, leaderboard, competition kit) is at
 <https://ple-bench.com> and <https://github.com/google-research/ple>; the
 dev-set data is CC BY 4.0 there. This repository's code is Apache-2.0 —
